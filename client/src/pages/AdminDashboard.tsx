@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useAuth } from '@/_core/hooks/useAuth';
-import { Menu, X, LogOut, LayoutDashboard, FileText, Folder, Users } from 'lucide-react';
+import { Menu, X, LogOut, LayoutDashboard, FileText, Folder, Users, Home } from 'lucide-react';
 import AdminArticles from '@/components/admin/AdminArticles';
 import AdminCategories from '@/components/admin/AdminCategories';
 import AdminUsers from '@/components/admin/AdminUsers';
@@ -52,10 +52,17 @@ export default function AdminDashboard() {
             </button>
             <h1 className="text-2xl font-bold flex items-center gap-2">
               <LayoutDashboard className="w-6 h-6" />
-              لوحة التحكم
+              لوحة التحكم الإدارية
             </h1>
           </div>
           <div className="flex items-center gap-4">
+            <Link
+              href="/"
+              className="flex items-center gap-2 px-4 py-2 bg-primary-foreground text-primary rounded-lg hover:bg-primary-foreground/90 transition-colors font-semibold"
+            >
+              <Home className="w-4 h-4" />
+              العودة للموقع
+            </Link>
             <span className="text-sm">{user?.name || 'مسؤول'}</span>
             <button
               onClick={handleLogout}

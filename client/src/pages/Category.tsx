@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useRoute, Link } from 'wouter';
 import { trpc } from '@/lib/trpc';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Calendar, Heart, Share2 } from 'lucide-react';
+import Navigation from '@/components/Navigation';
 
 interface Article {
   id: number;
@@ -75,15 +76,8 @@ export default function Category() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="bg-primary text-primary-foreground sticky top-0 z-50 shadow-lg">
-        <div className="container py-4">
-          <Link href="/" className="hover:opacity-80 transition-opacity inline-flex items-center gap-2">
-            <ArrowRight className="w-5 h-5" />
-            العودة للرئيسية
-          </Link>
-        </div>
-      </header>
+      {/* Navigation */}
+      <Navigation />
 
       {/* Category Header */}
       <div className="bg-muted/30 py-12">
@@ -154,10 +148,38 @@ export default function Category() {
       </main>
 
       {/* Footer */}
-      <footer className="bg-primary text-primary-foreground mt-12">
-        <div className="container py-8 text-center">
-          <p className="text-lg font-semibold">حقوق النشر محفوظة لمعتز العلقمي</p>
-          <p className="text-sm mt-2 opacity-90">جميع الحقوق محفوظة © 2024</p>
+      <footer className="bg-primary text-primary-foreground mt-16">
+        <div className="container py-12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+            <div>
+              <h4 className="text-lg font-bold mb-4">عن الموقع</h4>
+              <p className="text-primary-foreground/80">
+                منصة ثقافية وتعليمية إسلامية تهدف إلى نشر المعرفة والثقافة الإسلامية الصحيحة.
+              </p>
+            </div>
+            <div>
+              <h4 className="text-lg font-bold mb-4">الأقسام</h4>
+              <ul className="space-y-2 text-primary-foreground/80">
+                <li><Link href="/category/articles">مقالات متفرقة</Link></li>
+                <li><Link href="/category/books">من بطون الكتب</Link></li>
+                <li><Link href="/category/history">سيرة وتاريخ</Link></li>
+                <li><Link href="/category/medical">معلومات طبية</Link></li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="text-lg font-bold mb-4">تواصل معنا</h4>
+              <ul className="space-y-2 text-primary-foreground/80">
+                <li>البريد الإلكتروني: info@moataz.com</li>
+                <li>الهاتف: +966 50 123 4567</li>
+                <li>العنوان: الرياض، المملكة العربية السعودية</li>
+              </ul>
+            </div>
+          </div>
+          <div className="border-t border-primary-foreground/20 pt-8 text-center">
+            <p className="text-primary-foreground/80">
+              حقوق النشر محفوظة لمعتز العلقمي © 2024 جميع الحقوق محفوظة
+            </p>
+          </div>
         </div>
       </footer>
     </div>
