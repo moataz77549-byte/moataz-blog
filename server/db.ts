@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, users, categories, articles, comments, likes } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +89,85 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
+export async function getUserById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(users).where(eq(users.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
 // TODO: add feature queries here as your schema grows.
+
+// Categories queries
+export async function getCategories() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(categories).orderBy(categories.order);
+}
+
+export async function getCategoryBySlug(slug: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(categories).where(eq(categories.slug, slug)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getCategoryById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(categories).where(eq(categories.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+// Articles queries
+export async function getPublishedArticles(limit?: number) {
+  const db = await getDb();
+  if (!db) return [];
+  let query = db.select().from(articles).where(eq(articles.published, 1)).orderBy(articles.publishedAt) as any;
+  if (limit) query = query.limit(limit);
+  return query;
+}
+
+export async function getArticlesByCategory(categoryId: number, limit?: number) {
+  const db = await getDb();
+  if (!db) return [];
+  let query = db.select().from(articles).where(eq(articles.categoryId, categoryId)).orderBy(articles.publishedAt) as any;
+  if (limit) query = query.limit(limit);
+  return query;
+}
+
+export async function getArticleBySlug(slug: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(articles).where(eq(articles.slug, slug)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getArticleById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(articles).where(eq(articles.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+// Comments queries
+export async function getArticleComments(articleId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(comments).where(eq(comments.articleId, articleId)).orderBy(comments.createdAt);
+}
+
+// Likes queries
+export async function getArticleLikesCount(articleId: number) {
+  const db = await getDb();
+  if (!db) return 0;
+  const result = await db.select().from(likes).where(eq(likes.articleId, articleId));
+  return result.length || 0;
+}
+
+export async function getUserLike(articleId: number, userId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(likes).where(eq(likes.articleId, articleId) && eq(likes.userId, userId)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}

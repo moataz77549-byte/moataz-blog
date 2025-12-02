@@ -175,3 +175,155 @@
     }
   }
 }
+
+/* Blog-specific styles */
+@layer base {
+  body {
+    font-family: 'Cairo', sans-serif;
+    direction: rtl;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-bold text-foreground;
+  }
+
+  h1 {
+    @apply text-4xl md:text-5xl;
+  }
+
+  h2 {
+    @apply text-3xl md:text-4xl;
+  }
+
+  h3 {
+    @apply text-2xl md:text-3xl;
+  }
+
+  /* Marquee animation */
+  @keyframes marquee {
+    0% {
+      transform: translateX(100%);
+    }
+    100% {
+      transform: translateX(-100%);
+    }
+  }
+
+  .marquee {
+    @apply overflow-hidden whitespace-nowrap;
+  }
+
+  .marquee-content {
+    @apply inline-block;
+    animation: marquee 20s linear infinite;
+  }
+
+  .marquee:hover .marquee-content {
+    animation-play-state: paused;
+  }
+}
+
+@layer components {
+  /* Article card styles */
+  .article-card {
+    @apply bg-card text-card-foreground rounded-lg shadow-md hover:shadow-lg transition-shadow overflow-hidden;
+  }
+
+  .article-card-image {
+    @apply w-full h-48 object-cover;
+  }
+
+  .article-card-content {
+    @apply p-4;
+  }
+
+  .article-card-title {
+    @apply text-xl font-bold mb-2 line-clamp-2;
+  }
+
+  .article-card-excerpt {
+    @apply text-sm text-muted-foreground mb-3 line-clamp-3;
+  }
+
+  .article-card-meta {
+    @apply flex justify-between items-center text-xs text-muted-foreground;
+  }
+
+  /* Sidebar styles */
+  .sidebar {
+    @apply bg-card text-card-foreground rounded-lg shadow-md p-4;
+  }
+
+  .sidebar-title {
+    @apply text-lg font-bold mb-4 pb-2 border-b border-border;
+  }
+
+  .sidebar-item {
+    @apply py-2 px-3 rounded hover:bg-muted transition-colors cursor-pointer;
+  }
+
+  /* Button styles */
+  .btn-primary {
+    @apply bg-primary text-primary-foreground px-4 py-2 rounded-lg hover:opacity-90 transition-opacity font-semibold;
+  }
+
+  .btn-secondary {
+    @apply bg-muted text-foreground px-4 py-2 rounded-lg hover:bg-muted/80 transition-colors font-semibold;
+  }
+
+  .btn-outline {
+    @apply border border-primary text-primary px-4 py-2 rounded-lg hover:bg-primary/10 transition-colors font-semibold;
+  }
+
+  /* Badge styles */
+  .badge {
+    @apply inline-block px-3 py-1 rounded-full text-xs font-semibold bg-primary text-primary-foreground;
+  }
+
+  .badge-secondary {
+    @apply inline-block px-3 py-1 rounded-full text-xs font-semibold bg-muted text-foreground;
+  }
+
+  /* Header and footer */
+  header {
+    @apply bg-primary text-primary-foreground sticky top-0 z-50 shadow-md;
+  }
+
+  nav {
+    @apply bg-muted text-foreground;
+  }
+
+  nav a {
+    @apply text-foreground hover:text-primary transition-colors;
+  }
+
+  footer {
+    @apply bg-primary text-primary-foreground mt-12;
+  }
+}
+
+@layer utilities {
+  .line-clamp-1 {
+    @apply line-clamp-1;
+  }
+
+  .line-clamp-2 {
+    @apply line-clamp-2;
+  }
+
+  .line-clamp-3 {
+    @apply line-clamp-3;
+  }
+
+  .truncate {
+    @apply truncate;
+  }
+
+  .animate-marquee {
+    animation: marquee 20s linear infinite;
+  }
+}
