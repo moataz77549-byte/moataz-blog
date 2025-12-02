@@ -4,7 +4,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router, protectedProcedure } from "./_core/trpc";
 import { getCategories, getPublishedArticles, getArticlesByCategory, getArticleBySlug, getArticleById, getArticleComments, getArticleLikesCount, getUserLike } from "./db";
 import { z } from "zod";
-import { articles, comments, likes } from "../drizzle/schema";
+import { articles, comments, likes, visitors, admins } from "../drizzle/schema";
 import { getDb } from "./db";
 import { eq, desc } from "drizzle-orm";
 
@@ -19,6 +19,79 @@ export const appRouter = router({
         success: true,
       } as const;
     }),
+    registerVisitor: publicProcedure
+      .input(z.object({
+        username: z.string().min(3),
+        email: z.string().email(),
+        password: z.string().min(6),
+        fullName: z.string().optional(),
+        subscribedToNewsletter: z.boolean().default(false),
+      }))
+      .mutation(async ({ input }) => {
+        const db = await getDb();
+        if (!db) throw new Error('Database not available');
+
+        // Check if user already exists
+        const existing = await db.select().from(visitors).where(eq(visitors.email, input.email)).limit(1);
+        if (existing.length > 0) {
+          throw new Error('البريد الإلكتروني مستخدم بالفعل');
+        }
+
+        // Create visitor
+        await db.insert(visitors).values({
+          username: input.username,
+          email: input.email,
+          password: input.password,
+          fullName: input.fullName,
+          subscribedToNewsletter: input.subscribedToNewsletter,
+        });
+
+        return { success: true };
+      }),
+    loginVisitor: publicProcedure
+      .input(z.object({
+        email: z.string().email(),
+        password: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        const db = await getDb();
+        if (!db) throw new Error('Database not available');
+
+        const user = await db.select().from(visitors).where(eq(visitors.email, input.email)).limit(1);
+        if (user.length === 0) {
+          throw new Error('البريد الإلكتروني أو كلمة المرور غير صحيحة');
+        }
+
+        if (user[0].password !== input.password) {
+          throw new Error('البريد الإلكتروني أو كلمة المرور غير صحيحة');
+        }
+
+        return { success: true, user: user[0] };
+      }),
+    loginAdmin: publicProcedure
+      .input(z.object({
+        username: z.string(),
+        password: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        const db = await getDb();
+        if (!db) throw new Error('Database not available');
+
+        const admin = await db.select().from(admins).where(eq(admins.username, input.username)).limit(1);
+        if (admin.length === 0) {
+          throw new Error('اسم المستخدم أو كلمة المرور غير صحيحة');
+        }
+
+        if (!admin[0].isActive) {
+          throw new Error('الحساب معطل');
+        }
+
+        if (admin[0].password !== input.password) {
+          throw new Error('اسم المستخدم أو كلمة المرور غير صحيحة');
+        }
+
+        return { success: true, admin: admin[0] };
+      }),
   }),
 
   // Categories router

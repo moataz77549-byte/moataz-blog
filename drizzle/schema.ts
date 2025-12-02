@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, boolean } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -12,7 +12,7 @@ export const users = mysqlTable("users", {
    */
   id: int("id").autoincrement().primaryKey(),
   /** Manus OAuth identifier (openId) returned from the OAuth callback. Unique per user. */
-  openId: varchar("openId", { length: 64 }).notNull().unique(),
+  openId: varchar("openId", { length: 64 }).unique(),
   name: text("name"),
   email: varchar("email", { length: 320 }),
   loginMethod: varchar("loginMethod", { length: 64 }),
@@ -24,6 +24,39 @@ export const users = mysqlTable("users", {
 
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
+
+// جدول الزوار والمستخدمين المسجلين
+export const visitors = mysqlTable('visitors', {
+  id: int('id').autoincrement().primaryKey(),
+  email: varchar('email', { length: 320 }).notNull().unique(),
+  username: varchar('username', { length: 100 }).notNull().unique(),
+  password: varchar('password', { length: 255 }).notNull(),
+  fullName: text('fullName'),
+  isEmailVerified: boolean('isEmailVerified').default(false).notNull(),
+  subscribedToNewsletter: boolean('subscribedToNewsletter').default(false).notNull(),
+  createdAt: timestamp('createdAt').defaultNow().notNull(),
+  updatedAt: timestamp('updatedAt').defaultNow().onUpdateNow().notNull(),
+});
+
+export type Visitor = typeof visitors.$inferSelect;
+export type InsertVisitor = typeof visitors.$inferInsert;
+
+// جدول الأدمن
+export const admins = mysqlTable('admins', {
+  id: int('id').autoincrement().primaryKey(),
+  email: varchar('email', { length: 320 }).notNull().unique(),
+  username: varchar('username', { length: 100 }).notNull().unique(),
+  password: varchar('password', { length: 255 }).notNull(),
+  fullName: text('fullName'),
+  role: mysqlEnum('role', ['admin', 'moderator', 'editor']).default('admin').notNull(),
+  isActive: boolean('isActive').default(true).notNull(),
+  lastLogin: timestamp('lastLogin'),
+  createdAt: timestamp('createdAt').defaultNow().notNull(),
+  updatedAt: timestamp('updatedAt').defaultNow().onUpdateNow().notNull(),
+});
+
+export type Admin = typeof admins.$inferSelect;
+export type InsertAdmin = typeof admins.$inferInsert;
 
 /**
  * Categories table for blog sections
@@ -64,7 +97,7 @@ export type Article = typeof articles.$inferSelect;
 export type InsertArticle = typeof articles.$inferInsert;
 
 /**
- * Comments table for article comments
+ * Article comments
  */
 export const comments = mysqlTable("comments", {
   id: int("id").autoincrement().primaryKey(),
@@ -80,7 +113,7 @@ export type Comment = typeof comments.$inferSelect;
 export type InsertComment = typeof comments.$inferInsert;
 
 /**
- * Likes table for article likes
+ * Article likes
  */
 export const likes = mysqlTable("likes", {
   id: int("id").autoincrement().primaryKey(),
@@ -91,17 +124,3 @@ export const likes = mysqlTable("likes", {
 
 export type Like = typeof likes.$inferSelect;
 export type InsertLike = typeof likes.$inferInsert;
-
-/**
- * Settings table for site customization
- */
-export const settings = mysqlTable("settings", {
-  id: int("id").autoincrement().primaryKey(),
-  key: varchar("key", { length: 255 }).notNull().unique(),
-  value: text("value"),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
-  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
-});
-
-export type Setting = typeof settings.$inferSelect;
-export type InsertSetting = typeof settings.$inferInsert;

@@ -6,6 +6,9 @@ import ArticleDetail from "@/pages/ArticleDetail";
 import Category from "@/pages/Category";
 import AdminDashboard from "@/pages/AdminDashboard";
 import AdminLogin from "@/pages/AdminLogin";
+import Login from "@/pages/Login";
+import Register from "@/pages/Register";
+import AdminLoginPage from "@/pages/AdminLoginPage";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -16,8 +19,11 @@ function Router() {
       <Route path={"/"} component={Home} />
       <Route path={"/article/:slug"} component={ArticleDetail} />
       <Route path={"/category/:slug"} component={Category} />
+      <Route path={"/login"} component={Login} />
+      <Route path={"/register"} component={Register} />
       <Route path={"/admin"} component={AdminDashboard} />
       <Route path={"/admin-login"} component={AdminLogin} />
+      <Route path={"/admin-login-page"} component={AdminLoginPage} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
