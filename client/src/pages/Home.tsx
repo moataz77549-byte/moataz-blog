@@ -292,7 +292,7 @@ export default function Home() {
           </div>
           <div className="border-t border-primary-foreground/20 pt-8 text-center">
             <p className="text-primary-foreground/80">
-              حقوق النشر محفوظة لمعتز العلقمي © 2024 جميع الحقوق محفوظة
+              جميع الحقوق محفوظة © 2024
             </p>
           </div>
         </div>
