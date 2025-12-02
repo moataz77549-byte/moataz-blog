@@ -1,0 +1,91 @@
+version: '3.8'
+
+services:
+  # قاعدة البيانات MySQL
+  db:
+    image: mysql:8.0
+    container_name: moataz_blog_db
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: moataz_blog
+      MYSQL_USER: moataz
+      MYSQL_PASSWORD: moataz_password
+      MYSQL_CHARSET: utf8mb4
+      MYSQL_COLLATION: utf8mb4_unicode_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+    networks:
+      - moataz_network
+    restart: unless-stopped
+
+  # تطبيق Node.js
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: moataz_blog_app
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: mysql://moataz:moataz_password@db:3306/moataz_blog
+      JWT_SECRET: your-secret-key-here
+      OAUTH_SERVER_URL: https://api.manus.im
+      VITE_APP_ID: your-app-id
+      VITE_APP_TITLE: معتز العلقمي
+      VITE_APP_LOGO: /logo.png
+      OWNER_NAME: معتز العلقمي
+      OWNER_OPEN_ID: your-open-id
+      BUILT_IN_FORGE_API_URL: https://api.manus.im
+      BUILT_IN_FORGE_API_KEY: your-forge-api-key
+      VITE_FRONTEND_FORGE_API_URL: https://api.manus.im
+      VITE_FRONTEND_FORGE_API_KEY: your-frontend-forge-api-key
+      VITE_ANALYTICS_ENDPOINT: https://analytics.manus.im
+      VITE_ANALYTICS_WEBSITE_ID: your-website-id
+      VITE_OAUTH_PORTAL_URL: https://portal.manus.im
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./:/app
+      - /app/node_modules
+    networks:
+      - moataz_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Nginx (اختياري - للإنتاج)
+  nginx:
+    image: nginx:alpine
+    container_name: moataz_blog_nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - app
+    networks:
+      - moataz_network
+    restart: unless-stopped
+
+volumes:
+  db_data:
+    driver: local
+
+networks:
+  moataz_network:
+    driver: bridge
