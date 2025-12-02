@@ -39,23 +39,27 @@ const menuItems = [
   },
   {
     label: 'مساحة للكتّاب',
-    href: '#',
+    href: '/category/writers',
     submenu: [
-      { label: 'إرسال مقالة', href: '#' },
-      { label: 'الشروط والأحكام', href: '#' },
+      { label: 'إرسال مقالة', href: '/category/writers' },
+      { label: 'الشروط والأحكام', href: '/category/writers' },
     ],
   },
-  { label: 'عنا', href: '#', submenu: [] },
-  { label: 'سياسة الخصوصية', href: '#', submenu: [] },
+  { label: 'عنا', href: '/about', submenu: [] },
+  { label: 'سياسة الخصوصية', href: '/privacy', submenu: [] },
 ];
 
 export default function Navigation() {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [location] = useLocation();
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, logout } = useAuth();
 
   const isActive = (href: string) => {
     return location === href || location.startsWith(href + '/');
+  };
+
+  const handleLogout = () => {
+    logout();
   };
 
   return (
@@ -67,8 +71,36 @@ export default function Navigation() {
             <span className="text-lg font-bold text-primary">معتز العلقمي</span>
           </Link>
 
+          {/* Admin Panel Button - Left side */}
+          <div className="flex items-center gap-4">
+            {isAuthenticated && user?.role === 'admin' ? (
+              <div className="flex items-center gap-2">
+                <Link
+                  href="/admin"
+                  className="px-4 py-2 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 transition-colors"
+                >
+                  لوحة التحكم
+                </Link>
+                <button
+                  onClick={handleLogout}
+                  className="px-4 py-2 bg-red-500 text-white rounded-lg font-medium hover:bg-red-600 transition-colors"
+                >
+                  تسجيل الخروج
+                </button>
+              </div>
+            ) : (
+              <Link
+                href="/admin-login"
+                className="px-4 py-2 bg-white text-primary rounded-lg font-medium hover:bg-gray-100 transition-colors flex items-center gap-2"
+              >
+                <LogIn size={18} />
+                دخول الأدمن
+              </Link>
+            )}
+          </div>
+
           {/* Menu Items - Center */}
-          <div className="hidden lg:flex items-center gap-1">
+          <div className="hidden lg:flex items-center gap-1 flex-1 justify-center">
             {menuItems.map((item) => (
               <div key={item.label} className="relative group">
                 <Link

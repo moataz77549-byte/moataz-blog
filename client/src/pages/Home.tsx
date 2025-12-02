@@ -267,18 +267,26 @@ export default function Home() {
             <div>
               <h4 className="text-lg font-bold mb-4">الأقسام</h4>
               <ul className="space-y-2 text-primary-foreground/80">
-                <li><Link href="/category/articles">مقالات متفرقة</Link></li>
-                <li><Link href="/category/books">من بطون الكتب</Link></li>
-                <li><Link href="/category/history">سيرة وتاريخ</Link></li>
-                <li><Link href="/category/medical">معلومات طبية</Link></li>
+                <li><Link href="/category/articles" className="hover:text-white transition-colors">مقالات متفرقة</Link></li>
+                <li><Link href="/category/books" className="hover:text-white transition-colors">من بطون الكتب</Link></li>
+                <li><Link href="/category/history" className="hover:text-white transition-colors">سيرة وتاريخ</Link></li>
+                <li><Link href="/category/medical" className="hover:text-white transition-colors">معلومات طبية</Link></li>
               </ul>
             </div>
             <div>
               <h4 className="text-lg font-bold mb-4">تواصل معنا</h4>
               <ul className="space-y-2 text-primary-foreground/80">
-                <li>البريد الإلكتروني: info@moataz.com</li>
-                <li>الهاتف: +966 50 123 4567</li>
-                <li>العنوان: الرياض، المملكة العربية السعودية</li>
+                <li>
+                  <a href="mailto:mtzallqmy@gmail.com" className="hover:text-white transition-colors">
+                    البريد الإلكتروني: mtzallqmy@gmail.com
+                  </a>
+                </li>
+                <li>
+                  <a href="tel:00967775919526" className="hover:text-white transition-colors">
+                    الهاتف: 00967775919526
+                  </a>
+                </li>
+                <li>العنوان: تعز، اليمن</li>
               </ul>
             </div>
           </div>
